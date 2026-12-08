@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Hospital Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>{{ profile.hospital_name }}</h1>
+        <p class="muted">Hospital dashboard</p>
+      </div>
+      <span class="status-pill status-{{ profile.verification_status }}">
+        {{ profile.verification_status|capitalize }}
+      </span>
+    </div>
+
+    {% if profile.verification_status == 'pending' %}
+      <div class="note warning">
+        <i class="fa-solid fa-hourglass-half"></i>
+        <div><strong>Awaiting verification.</strong> An administrator must verify your hospital before you can post emergency blood requests.</div>
+      </div>
+    {% elif profile.verification_status == 'verified' %}
+      <div class="note success">
+        <i class="fa-solid fa-circle-check"></i>
+        <div><strong>Verified hospital.</strong> You can post emergency blood requests.</div>
+      </div>
+    {% else %}
+      <div class="note danger">
+        <i class="fa-solid fa-circle-xmark"></i>
+        <div><strong>Verification was not approved.</strong> Please contact LifeLink support.</div>
+      </div>
+    {% endif %}
+
+    <div class="grid grid-3 dash-grid">
+      <div class="card dash-card">
+        <h3><i class="fa-solid fa-hospital"></i> Hospital Profile</h3>
+        <p><strong>Registration no.:</strong> {{ profile.registration_number }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+        <p><strong>Phone:</strong> {{ profile.contact_phone }}</p>
+        <p><strong>Address:</strong> {{ profile.address }}, {{ profile.area }}, {{ profile.city }}</p>
+      </div>
+
+      <div class="card dash-card">
+        <h3><i class="fa-solid fa-circle-check"></i> Verification</h3>
+        <p>Status: <strong>{{ profile.verification_status|capitalize }}</strong></p>
+        {% if profile.verified_at %}
+          <p>Verified on {{ profile.verified_at.strftime('%d %b %Y') }}</p>
+        {% endif %}
+        <p class="muted small-text">Only verified hospitals can create emergency requests.</p>
+      </div>
+
+      <div class="card dash-card">
+        <h3><i class="fa-solid fa-droplet"></i> My Requests</h3>
+        <p>Open: <strong>{{ counts.open }}</strong></p>
+        <p>Fulfilled: <strong>{{ counts.fulfilled }}</strong></p>
+        <p>Cancelled: <strong>{{ counts.cancelled }}</strong></p>
+        {% if profile.is_verified %}
+          <a href="{{ url_for('hospital.new_request') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Create Request
+          </a>
+        {% else %}
+          <button class="btn btn-primary" disabled>Create Request</button>
+          <p class="muted small-text">Available after your hospital is verified.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card history-card">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> Request History</h3>
+      {% if blood_requests %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Date</th><th>Blood Group</th><th>Units</th><th>Urgency</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for r in blood_requests %}
+              <tr>
+                <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+                <td><strong>{{ r.blood_group }}</strong></td>
+                <td>{{ r.units_required }}</td>
+                <td><span class="status-pill urgency-{{ r.urgency }}">{{ r.urgency|capitalize }}</span></td>
+                <td><span class="status-pill status-{{ r.status }}">{{ r.status|capitalize }}</span></td>
+                <td><a class="table-link" href="{{ url_for('hospital.request_detail', request_id=r.id) }}">View</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No requests yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

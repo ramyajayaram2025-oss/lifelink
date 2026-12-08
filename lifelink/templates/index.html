@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <span class="pill"><i class="fa-solid fa-heart-pulse"></i> Emergency Blood Donor Network</span>
+      <h1>Every Drop Counts.<br>Every Donor Matters.</h1>
+      <p>LifeLink connects verified hospitals with registered voluntary blood donors, using blood group and location matching, so help can reach patients faster.</p>
+      <div class="hero-buttons">
+        <a href="{{ url_for('auth.donor_register') }}" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-user-plus"></i> Register as Donor
+        </a>
+        <a href="{{ url_for('hospital.login') }}" class="btn btn-outline-light btn-lg">
+          <i class="fa-solid fa-hospital"></i> Hospital Login
+        </a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>Built on trust</h3>
+      <ul>
+        <li><i class="fa-solid fa-circle-check"></i> Only verified hospitals can post requests</li>
+        <li><i class="fa-solid fa-circle-check"></i> Location sharing is voluntary and consent-based</li>
+        <li><i class="fa-solid fa-circle-check"></i> Donor phone numbers are never shown publicly</li>
+        <li><i class="fa-solid fa-circle-check"></i> Only verified donations are counted</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FIND BLOOD DONORS -->
+<section class="section" id="find">
+  <div class="container">
+    <div class="section-head">
+      <h2>Find Blood Donors</h2>
+      <p>Search by blood group and area. Only verified hospitals will be able to see matching donors.</p>
+    </div>
+    <form class="card find-form" id="findForm" action="{{ url_for('main.find_donors') }}" method="get">
+      <div class="field">
+        <label for="bg">Blood Group</label>
+        <select id="bg" name="blood_group" required>
+          <option value="">Select blood group</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        <input id="city" name="city" type="text" placeholder="e.g. Bengaluru" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="area">Area</label>
+        <input id="area" name="area" type="text" placeholder="e.g. Indiranagar" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="dist">Distance</label>
+        <select id="dist" name="distance">
+          <option value="5">Within 5 km</option>
+          <option value="10" selected>Within 10 km</option>
+          <option value="25">Within 25 km</option>
+          <option value="50">Within 50 km</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+    </form>
+
+    <div class="note">
+      <i class="fa-solid fa-location-dot"></i>
+      <div>
+        <strong>How location matching works:</strong> A donor can choose to share their location using the browser's permission prompt, or simply type their city and area.
+        LifeLink only compares approximate distances. It never tracks donors continuously and never shows exact locations to the public.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section soft" id="how">
+  <div class="container">
+    <div class="section-head">
+      <h2>How LifeLink Works</h2>
+      <p>Four simple steps from emergency to response.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card step">
+        <div class="step-icon"><i class="fa-solid fa-user-plus"></i></div>
+        <h3>1. Donors Register</h3>
+        <p>Volunteers sign up with their blood group, city and area, and choose when they are available.</p>
+      </div>
+      <div class="card step">
+        <div class="step-icon"><i class="fa-solid fa-hospital"></i></div>
+        <h3>2. Hospitals Get Verified</h3>
+        <p>An administrator verifies each hospital before it can post any emergency request.</p>
+      </div>
+      <div class="card step">
+        <div class="step-icon"><i class="fa-solid fa-bell"></i></div>
+        <h3>3. Matching Donors Are Alerted</h3>
+        <p>Donors with a matching blood group nearby see the request on their dashboard.</p>
+      </div>
+      <div class="card step">
+        <div class="step-icon"><i class="fa-solid fa-handshake-angle"></i></div>
+        <h3>4. Donors Respond</h3>
+        <p>Donors accept or decline. The hospital then confirms eligibility with medical staff.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOOD GROUP INFORMATION -->
+<section class="section" id="blood-groups">
+  <div class="container">
+    <div class="section-head">
+      <h2>Blood Group Information</h2>
+      <p>General guide to red blood cell compatibility.</p>
+    </div>
+
+    <div class="bg-badges">
+      {% for g in ["A+","A-","B+","B-","AB+","AB-","O+","O-"] %}
+        <div class="bg-badge">{{ g }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Blood Group</th><th>Can Donate To</th><th>Can Receive From</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>O-</strong></td><td>All groups</td><td>O-</td></tr>
+          <tr><td><strong>O+</strong></td><td>O+, A+, B+, AB+</td><td>O+, O-</td></tr>
+          <tr><td><strong>A-</strong></td><td>A-, A+, AB-, AB+</td><td>A-, O-</td></tr>
+          <tr><td><strong>A+</strong></td><td>A+, AB+</td><td>A+, A-, O+, O-</td></tr>
+          <tr><td><strong>B-</strong></td><td>B-, B+, AB-, AB+</td><td>B-, O-</td></tr>
+          <tr><td><strong>B+</strong></td><td>B+, AB+</td><td>B+, B-, O+, O-</td></tr>
+          <tr><td><strong>AB-</strong></td><td>AB-, AB+</td><td>AB-, A-, B-, O-</td></tr>
+          <tr><td><strong>AB+</strong></td><td>AB+</td><td>All groups</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warning">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div>
+        <strong>Important:</strong> Blood group alone does not decide whether someone can donate or receive blood.
+        Final compatibility and donor eligibility must always be confirmed by qualified healthcare professionals.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DONATION RECOGNITION -->
+<section class="section navy" id="recognition">
+  <div class="container">
+    <div class="section-head light">
+      <h2>Donation Recognition</h2>
+      <p>Every verified donation is honoured. Unverified donations are never counted.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card badge-card">
+        <i class="fa-solid fa-droplet"></i>
+        <h3>First Drop</h3>
+        <p>1 verified donation</p>
+      </div>
+      <div class="card badge-card">
+        <i class="fa-solid fa-fire"></i>
+        <h3>Steady Supporter</h3>
+        <p>Keep your donation streak going</p>
+      </div>
+      <div class="card badge-card">
+        <i class="fa-solid fa-medal"></i>
+        <h3>Silver Hero</h3>
+        <p>3 verified donations</p>
+      </div>
+      <div class="card badge-card special">
+        <i class="fa-solid fa-trophy"></i>
+        <h3>LifeLink Champion</h3>
+        <p>Special recognition at 5 verified donations</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-head">
+      <h2>Contact Us</h2>
+      <p>Questions about LifeLink? Get in touch (demo details).</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card contact-card">
+        <i class="fa-solid fa-envelope"></i>
+        <h3>Email</h3>
+        <p>support@lifelink.example</p>
+      </div>
+      <div class="card contact-card">
+        <i class="fa-solid fa-phone"></i>
+        <h3>Helpline</h3>
+        <p>+91 00000 00000</p>
+      </div>
+      <div class="card contact-card">
+        <i class="fa-solid fa-location-dot"></i>
+        <h3>Location</h3>
+        <p>College Campus, India</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

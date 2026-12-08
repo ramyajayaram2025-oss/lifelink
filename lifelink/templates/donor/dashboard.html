@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Donor Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+{% set rec = streak_summary(profile) %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>Hello, {{ profile.full_name }}</h1>
+        <p class="muted">This is your private donor dashboard.</p>
+      </div>
+      <span class="status-pill {{ 'status-verified' if profile.is_available else 'status-rejected' }}">
+        {{ 'Available to donate' if profile.is_available else 'Not available' }}
+      </span>
+    </div>
+
+    {% if rec.champion %}
+      <div class="note success champion-banner">
+        <i class="fa-solid fa-trophy"></i>
+        <div><strong>LifeLink Champion!</strong> You have {{ rec.verified }} verified donations. Thank you for saving lives.</div>
+      </div>
+    {% endif %}
+
+    <div class="grid grid-3">
+      <div class="card dash-card">
+        <h3><i class="fa-solid fa-user"></i> My Profile</h3>
+        <p class="blood-big">{{ profile.blood_group }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+        <p><strong>Phone:</strong> {{ profile.phone }}</p>
+        <p><strong>Location:</strong> {{ profile.area }}, {{ profile.city }}</p>
+        <p><strong>Location sharing:</strong> {{ 'On (approximate)' if profile.location_consent else 'Off' }}</p>
+        <p class="muted small-text">Only you can see your phone number here.</p>
+        <a href="{{ url_for('donor.edit_profile') }}" class="btn btn-outline-navy">Edit profile &amp; location</a>
+      </div>
+
+      <div class="card dash-card">
+        <h3><i class="fa-solid fa-toggle-on"></i> Availability</h3>
+        <p>
+          Current status:
+          <strong>{{ 'Available' if profile.is_available else 'Not available' }}</strong>
+        </p>
+        <form method="post" action="{{ url_for('donor.toggle_availability') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary">
+            {{ 'Mark as not available' if profile.is_available else 'Mark as available' }}
+          </button>
+        </form>
+        <p class="muted small-text">Only donors marked as available receive alerts.</p>
+      </div>
+
+      <div class="card dash-card">
+        <h3><i class="fa-solid fa-fire"></i> Verified Donations</h3>
+        <p class="blood-big">{{ rec.verified }}</p>
+        <p>Current streak: <strong>{{ rec.current_streak }}</strong> &middot; Best streak: <strong>{{ rec.longest_streak }}</strong></p>
+        <div class="progress"><span style="width: {{ rec.progress }}%"></span></div>
+        {% if rec.remaining > 0 %}
+          <p class="small-text">{{ rec.remaining }} more verified donation{{ '' if rec.remaining == 1 else 's' }} for special recognition.</p>
+        {% else %}
+          <p class="small-text"><strong>Special recognition unlocked.</strong> Thank you!</p>
+        {% endif %}
+        <p class="muted small-text">Only verified donations count. A streak continues when donations are within about 6 months of each other.</p>
+      </div>
+    </div>
+
+    <div class="card history-card">
+      <h3><i class="fa-solid fa-award"></i> My Badges</h3>
+      <div class="badge-grid">
+        {% for b in rec.badges %}
+          <div class="badge-item {{ 'earned' if b.earned else 'locked' }}">
+            <i class="fa-solid {{ b.icon }}"></i>
+            <strong>{{ b.name }}</strong>
+            <span>{{ b.description }}</span>
+            <em>{{ 'Earned' if b.earned else 'Locked' }}</em>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card history-card" id="alerts">
+      <h3><i class="fa-solid fa-bell"></i> Emergency Requests For You</h3>
+
+      {% if not profile.is_available %}
+        <p class="muted">You are marked as not available, so you will not receive alerts. Mark yourself as available to see matching requests.</p>
+      {% elif alerts %}
+        <p class="muted small-text">These are open requests for your blood group ({{ profile.blood_group }}) in {{ profile.city }}.</p>
+        {% for item in alerts %}
+          {% set r = item.request %}
+          <div class="alert-card">
+            <div class="alert-top">
+              <span class="bg-chip">{{ r.blood_group }}</span>
+              <strong>{{ r.hospital_name }}</strong>
+              <span class="status-pill urgency-{{ r.urgency }}">{{ r.urgency|capitalize }}</span>
+            </div>
+            <p><i class="fa-solid fa-location-dot"></i> {{ r.address }}, {{ r.area }}, {{ r.city }}</p>
+            <p><i class="fa-solid fa-droplet"></i> {{ r.units_required }} unit{{ '' if r.units_required == 1 else 's' }} needed &middot; posted {{ r.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+            {% if r.description %}<p><i class="fa-solid fa-circle-info"></i> {{ r.description }}</p>{% endif %}
+
+            {% if item.response %}
+              <p>
+                Your response:
+                <span class="status-pill {{ 'status-verified' if item.response.status == 'accepted' else 'status-cancelled' }}">
+                  {{ item.response.status|capitalize }}
+                </span>
+              </p>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('donor.respond', request_id=r.id) }}" class="respond-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="text" name="message" maxlength="255" placeholder="Optional short note for the hospital">
+              <div class="actions-row">
+                {% if not item.response or item.response.status != 'accepted' %}
+                  <button type="submit" name="status" value="accepted" class="btn btn-success">Accept</button>
+                {% endif %}
+                {% if not item.response or item.response.status != 'declined' %}
+                  <button type="submit" name="status" value="declined" class="btn btn-danger-outline">Decline</button>
+                {% endif %}
+              </div>
+            </form>
+            <p class="muted small-text">Accepting shares your name and phone number with this hospital only. The hospital will confirm medical eligibility.</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted">No open requests match you right now. You will get a notification when one is posted.</p>
+      {% endif %}
+    </div>
+
+    <div class="card history-card">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> Donation History</h3>
+      {% if donations %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Date</th><th>Hospital</th><th>Units</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for d in donations %}
+              <tr>
+                <td>{{ d.donation_date.strftime('%d %b %Y') }}</td>
+                <td>{{ d.hospital.hospital_name if d.hospital else '—' }}</td>
+                <td>{{ d.units }}</td>
+                <td><span class="status-pill status-{{ d.status }}">{{ d.status|capitalize }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No donations recorded yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

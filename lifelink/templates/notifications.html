@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Notifications – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+
+    <div class="dash-head">
+      <h1><i class="fa-solid fa-bell"></i> Notifications</h1>
+      {% if unread_count %}
+        <form method="post" action="{{ url_for('notifications.mark_all_read') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-navy">Mark all as read</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if notifications %}
+      <div class="notif-list">
+        {% for n in notifications %}
+          <div class="card notif-item {{ 'notif-new' if not n.is_read else '' }}">
+            <p>{{ n.message }}</p>
+            <div class="notif-meta">
+              <span class="muted small-text">{{ n.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+              {% if not n.is_read %}<span class="status-pill status-open">New</span>{% endif %}
+              {% if n.link and n.link.startswith('/') %}
+                <a class="table-link" href="{{ n.link }}">View</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card center-card">
+        <i class="fa-solid fa-bell-slash big-icon"></i>
+        <p>You have no notifications yet.</p>
+      </div>
+    {% endif %}
+
+    <div class="note">
+      <i class="fa-solid fa-mobile-screen"></i>
+      <div><strong>SMS alerts:</strong> In this version, alerts appear inside LifeLink. SMS alerts are planned for a future version.</div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

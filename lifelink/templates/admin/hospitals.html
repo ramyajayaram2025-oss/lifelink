@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Hospitals – Admin – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>Hospitals</h1>
+        <p class="muted">Verify hospitals before they can post emergency requests.</p>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <a href="{{ url_for('admin.hospitals') }}" class="{{ 'active' if status == 'all' else '' }}">All</a>
+      {% for s in statuses %}
+        <a href="{{ url_for('admin.hospitals', status=s) }}" class="{{ 'active' if status == s else '' }}">{{ s|capitalize }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="card history-card">
+      {% if hospitals %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Hospital</th><th>Email</th><th>Location</th><th>Registered</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for h in hospitals %}
+              <tr>
+                <td><strong>{{ h.hospital_name }}</strong><br><span class="muted small-text">Reg. {{ h.registration_number }}</span></td>
+                <td>{{ h.user.email }}</td>
+                <td>{{ h.area }}, {{ h.city }}</td>
+                <td>{{ h.created_at.strftime('%d %b %Y') }}</td>
+                <td><span class="status-pill status-{{ h.verification_status }}">{{ h.verification_status|capitalize }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    {% if h.verification_status != 'verified' %}
+                      <form method="post" action="{{ url_for('admin.set_hospital_status', hospital_id=h.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="verified">
+                        <button type="submit" class="btn btn-success btn-sm">Verify</button>
+                      </form>
+                    {% endif %}
+                    {% if h.verification_status != 'rejected' %}
+                      <form method="post" action="{{ url_for('admin.set_hospital_status', hospital_id=h.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="rejected">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Reject</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No hospitals found.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

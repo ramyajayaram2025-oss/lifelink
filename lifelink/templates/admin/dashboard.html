@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p class="muted">Overview of LifeLink activity.</p>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <a class="stat-card" href="{{ url_for('admin.accounts', view='donors') }}">
+        <i class="fa-solid fa-user"></i><strong>{{ stats.donors }}</strong><span>Donors</span>
+      </a>
+      <a class="stat-card" href="{{ url_for('admin.hospitals') }}">
+        <i class="fa-solid fa-hospital"></i><strong>{{ stats.hospitals }}</strong><span>Hospitals</span>
+      </a>
+      <a class="stat-card stat-alert" href="{{ url_for('admin.hospitals', status='pending') }}">
+        <i class="fa-solid fa-hourglass-half"></i><strong>{{ stats.pending_hospitals }}</strong><span>Hospitals awaiting verification</span>
+      </a>
+      <a class="stat-card" href="{{ url_for('admin.requests_list', status='open') }}">
+        <i class="fa-solid fa-droplet"></i><strong>{{ stats.open_requests }}</strong><span>Open requests</span>
+      </a>
+      <a class="stat-card stat-alert" href="{{ url_for('admin.donations', status='pending') }}">
+        <i class="fa-solid fa-clipboard-check"></i><strong>{{ stats.pending_donations }}</strong><span>Donations to verify</span>
+      </a>
+      <a class="stat-card" href="{{ url_for('admin.accounts', view='flagged') }}">
+        <i class="fa-solid fa-flag"></i><strong>{{ stats.flagged }}</strong><span>Flagged accounts</span>
+      </a>
+      <div class="stat-card">
+        <i class="fa-solid fa-ban"></i><strong>{{ stats.blocked }}</strong><span>Blocked accounts</span>
+      </div>
+    </div>
+
+    <div class="note">
+      <i class="fa-solid fa-shield-halved"></i>
+      <div>Only verified hospitals can post emergency requests, and only verified donations count toward streaks and badges. Use the menu above to review each area.</div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Requests – Admin – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>Emergency Requests</h1>
+        <p class="muted">All requests posted by verified hospitals.</p>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <a href="{{ url_for('admin.requests_list') }}" class="{{ 'active' if status == 'all' else '' }}">All</a>
+      {% for s in statuses %}
+        <a href="{{ url_for('admin.requests_list', status=s) }}" class="{{ 'active' if status == s else '' }}">{{ s|capitalize }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="card history-card">
+      {% if items %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Posted</th><th>Hospital</th><th>Blood</th><th>Units</th><th>Urgency</th><th>Status</th><th>Responses</th></tr>
+            </thead>
+            <tbody>
+              {% for r in items %}
+              <tr>
+                <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+                <td>{{ r.hospital_name }}<br><span class="muted small-text">{{ r.area }}, {{ r.city }}</span></td>
+                <td><strong>{{ r.blood_group }}</strong></td>
+                <td>{{ r.units_required }}</td>
+                <td><span class="status-pill urgency-{{ r.urgency }}">{{ r.urgency|capitalize }}</span></td>
+                <td><span class="status-pill status-{{ r.status }}">{{ r.status|capitalize }}</span></td>
+                <td>
+                  {{ r.responses|selectattr('status', 'equalto', 'accepted')|list|length }} accepted,
+                  {{ r.responses|selectattr('status', 'equalto', 'declined')|list|length }} declined
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No requests found.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

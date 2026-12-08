@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}New Emergency Request – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <div class="card auth-card">
+      <h1>New Emergency Blood Request</h1>
+      <p class="muted">Matching donors will be able to see this request. Share only what is needed.</p>
+
+      <form method="post" action="{{ url_for('hospital.new_request') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row-3">
+          <div class="field">
+            <label for="blood_group">Blood Group Needed</label>
+            <select id="blood_group" name="blood_group" required>
+              <option value="">Select</option>
+              {% for g in blood_groups %}
+                <option value="{{ g }}" {% if form.blood_group == g %}selected{% endif %}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="units_required">Units Required</label>
+            <input id="units_required" name="units_required" type="number" min="1" max="20" required
+                   value="{{ form.units_required or '' }}">
+          </div>
+          <div class="field">
+            <label for="urgency">Urgency</label>
+            <select id="urgency" name="urgency" required>
+              {% for u in urgency_levels %}
+                <option value="{{ u }}" {% if form.urgency == u %}selected{% endif %}>{{ u|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hospital_name">Hospital Name</label>
+          <input id="hospital_name" name="hospital_name" type="text" maxlength="150" required
+                 value="{{ form.hospital_name or '' }}">
+        </div>
+
+        <div class="field">
+          <label for="address">Address</label>
+          <input id="address" name="address" type="text" maxlength="255" required
+                 value="{{ form.address or '' }}">
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" maxlength="60" required
+                   value="{{ form.city or '' }}">
+          </div>
+          <div class="field">
+            <label for="area">Area</label>
+            <input id="area" name="area" type="text" maxlength="60" required
+                   value="{{ form.area or '' }}">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="contact_info">Contact Phone</label>
+          <input id="contact_info" name="contact_info" type="tel" maxlength="20" required
+                 value="{{ form.contact_info or '' }}">
+        </div>
+
+        <div class="field">
+          <label for="description">Request Description (optional)</label>
+          <textarea id="description" name="description" rows="4" maxlength="500"
+                    placeholder="e.g. Blood needed for a scheduled procedure. Please contact the hospital blood bank.">{{ form.description or '' }}</textarea>
+        </div>
+
+        <div class="note warning">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div><strong>Do not enter patient names or medical details.</strong> Describe the blood need only. Final compatibility and donor eligibility are confirmed by medical staff.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          <i class="fa-solid fa-bell"></i> Post Emergency Request
+        </button>
+      </form>
+
+      <p class="auth-alt"><a href="{{ url_for('hospital.dashboard') }}">Back to dashboard</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Donations – Admin – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>Donation Records</h1>
+        <p class="muted">Only verified donations count toward streaks and badges.</p>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      {% for s in statuses %}
+        <a href="{{ url_for('admin.donations', status=s) }}" class="{{ 'active' if status == s else '' }}">{{ s|capitalize }}</a>
+      {% endfor %}
+      <a href="{{ url_for('admin.donations', status='all') }}" class="{{ 'active' if status == 'all' else '' }}">All</a>
+    </div>
+
+    <div class="card history-card">
+      {% if items %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Date</th><th>Donor</th><th>Hospital</th><th>Units</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for d in items %}
+              <tr>
+                <td>{{ d.donation_date.strftime('%d %b %Y') }}</td>
+                <td><strong>{{ d.donor.full_name }}</strong><br><span class="muted small-text">{{ d.donor.blood_group }}</span></td>
+                <td>{{ d.hospital.hospital_name if d.hospital else '—' }}</td>
+                <td>{{ d.units }}</td>
+                <td><span class="status-pill status-{{ d.status }}">{{ d.status|capitalize }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    {% if d.status != 'verified' %}
+                      <form method="post" action="{{ url_for('admin.set_donation_status', donation_id=d.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="verified">
+                        <input type="hidden" name="view" value="{{ status }}">
+                        <button type="submit" class="btn btn-success btn-sm">Verify</button>
+                      </form>
+                    {% endif %}
+                    {% if d.status != 'rejected' %}
+                      <form method="post" action="{{ url_for('admin.set_donation_status', donation_id=d.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="rejected">
+                        <input type="hidden" name="view" value="{{ status }}">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Reject</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No donation records in this view.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+
+    <p class="auth-alt back-link"><a href="{{ url_for('donor.dashboard') }}"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</a></p>
+
+    <div class="card auth-card">
+      <h1>Edit Profile</h1>
+      <p class="muted">Keep your details up to date so hospitals can reach the right donors.</p>
+
+      <form method="post" action="{{ url_for('donor.edit_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" type="text" maxlength="100" required
+                 value="{{ form.full_name or '' }}">
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" maxlength="20" required
+                 value="{{ form.phone or '' }}">
+          <small class="muted">Never shown publicly.</small>
+        </div>
+
+        <div class="field">
+          <label for="blood_group">Blood Group</label>
+          <select id="blood_group" name="blood_group" required>
+            {% for g in blood_groups %}
+              <option value="{{ g }}" {% if form.blood_group == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" maxlength="60" required
+                   value="{{ form.city or '' }}">
+          </div>
+          <div class="field">
+            <label for="area">Area</label>
+            <input id="area" name="area" type="text" maxlength="60" required
+                   value="{{ form.area or '' }}">
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="is_available" {% if form.is_available %}checked{% endif %}>
+          I am currently available to donate
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          <i class="fa-solid fa-floppy-disk"></i> Save Profile
+        </button>
+      </form>
+    </div>
+
+    <div class="card auth-card detail-card">
+      <h3><i class="fa-solid fa-location-dot"></i> Location Sharing (optional)</h3>
+      <p class="muted">Your city and area are always used for matching. Sharing your location is optional and lets hospitals see an approximate distance.</p>
+
+      <ul class="plain-list">
+        <li><i class="fa-solid fa-circle-check"></i> Your browser asks for permission once. Nothing is tracked in the background.</li>
+        <li><i class="fa-solid fa-circle-check"></i> We save only an approximate position (rounded to about 1 km).</li>
+        <li><i class="fa-solid fa-circle-check"></i> Hospitals see "About X km away", never your exact location.</li>
+        <li><i class="fa-solid fa-circle-check"></i> You can remove it at any time.</li>
+      </ul>
+
+      {% if profile.location_consent %}
+        <div class="note success">
+          <i class="fa-solid fa-location-crosshairs"></i>
+          <div>
+            <strong>Location sharing is on (approximate).</strong>
+            {% if profile.location_updated_at %}Updated {{ profile.location_updated_at.strftime('%d %b %Y') }}.{% endif %}
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('donor.remove_location') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger-outline">Remove my location</button>
+        </form>
+        <p class="muted small-text">To update it, share your location again below.</p>
+      {% endif %}
+
+      <form id="locationForm" method="post" action="{{ url_for('donor.share_location') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" id="share_lat" name="lat">
+        <input type="hidden" id="share_lng" name="lng">
+
+        <label class="check">
+          <input type="checkbox" id="location_consent" name="location_consent">
+          I agree to share my approximate location with verified hospitals for donor matching.
+        </label>
+
+        <button type="button" id="shareLocationBtn" class="btn btn-outline-navy">
+          <i class="fa-solid fa-location-crosshairs"></i> Share my location
+        </button>
+        <p id="locationStatus" class="location-status" aria-live="polite"></p>
+      </form>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

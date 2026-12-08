@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Accounts – Admin – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <h1>Manage Accounts</h1>
+        <p class="muted">Block accounts, or flag suspicious ones for review. Flagged donors are hidden from matching.</p>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <a href="{{ url_for('admin.accounts', view='donors') }}" class="{{ 'active' if view == 'donors' else '' }}">Donors</a>
+      <a href="{{ url_for('admin.accounts', view='hospitals') }}" class="{{ 'active' if view == 'hospitals' else '' }}">Hospitals</a>
+      <a href="{{ url_for('admin.accounts', view='flagged') }}" class="{{ 'active' if view == 'flagged' else '' }}">Flagged</a>
+    </div>
+
+    <div class="card history-card">
+      {% if rows %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Account</th><th>Email</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for u in rows %}
+              <tr>
+                <td><strong>{{ u.name }}</strong><br><span class="muted small-text">{{ u.detail }}</span></td>
+                <td>{{ u.email }}</td>
+                <td>
+                  {% if u.is_blocked %}<span class="status-pill status-rejected">Blocked</span>{% endif %}
+                  {% if u.is_flagged %}<span class="status-pill status-pending">Flagged</span>
+                    {% if u.flag_reason %}<br><span class="muted small-text">{{ u.flag_reason }}</span>{% endif %}
+                  {% endif %}
+                  {% if not u.is_blocked and not u.is_flagged %}<span class="status-pill status-verified">Active</span>{% endif %}
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <form method="post" action="{{ url_for('admin.toggle_block', user_id=u.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="view" value="{{ view }}">
+                      <button type="submit" class="btn btn-sm {{ 'btn-success' if u.is_blocked else 'btn-danger-outline' }}">
+                        {{ 'Unblock' if u.is_blocked else 'Block' }}
+                      </button>
+                    </form>
+
+                    {% if u.is_flagged %}
+                      <form method="post" action="{{ url_for('admin.unflag_user', user_id=u.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="view" value="{{ view }}">
+                        <button type="submit" class="btn btn-outline-navy btn-sm">Clear flag</button>
+                      </form>
+                    {% else %}
+                      <form method="post" action="{{ url_for('admin.flag_user', user_id=u.id) }}" class="flag-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="view" value="{{ view }}">
+                        <input type="text" name="reason" maxlength="255" placeholder="Reason" required>
+                        <button type="submit" class="btn btn-outline-navy btn-sm">Flag</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No accounts to show.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
