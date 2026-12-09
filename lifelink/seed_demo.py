@@ -43,6 +43,44 @@ HOSPITALS = [
     ("Test Lifeline Clinic", "Whitefield", "pending"),
 ]
 
+INDIA_DEMO_DONORS = {
+    "Bengaluru": [
+        ("Arjun Bengaluru", "O+", "Indiranagar", 12.9784, 77.6408),
+        ("Priya Bengaluru", "A+", "Koramangala", 12.9352, 77.6245),
+        ("Rahul Bengaluru", "B+", "Whitefield", 12.9698, 77.7500),
+    ],
+    "Chennai": [
+        ("Divya Chennai", "A-", "T. Nagar", 13.0418, 80.2341),
+        ("Vishal Chennai", "O+", "Anna Nagar", 13.0850, 80.2101),
+        ("Nisha Chennai", "AB+", "Velachery", 12.9815, 80.2180),
+    ],
+    "Delhi": [
+        ("Ananya Delhi", "B+", "Karol Bagh", 28.6519, 77.1909),
+        ("Karan Delhi", "O-", "Dwarka", 28.5921, 77.0460),
+        ("Neha Delhi", "AB-", "Rohini", 28.7495, 77.0565),
+    ],
+    "Hyderabad": [
+        ("Suresh Hyderabad", "A+", "Banjara Hills", 17.4126, 78.4482),
+        ("Lakshmi Hyderabad", "O+", "Hitech City", 17.4435, 78.3772),
+        ("Imran Hyderabad", "B-", "Gachibowli", 17.4401, 78.3489),
+    ],
+    "Kolkata": [
+        ("Isha Kolkata", "AB+", "Salt Lake", 22.5867, 88.4171),
+        ("Arpit Kolkata", "O+", "Park Street", 22.5540, 88.3520),
+        ("Moumita Kolkata", "A-", "New Town", 22.5753, 88.4799),
+    ],
+    "Mumbai": [
+        ("Samir Mumbai", "B+", "Andheri", 19.1136, 72.8697),
+        ("Tara Mumbai", "O+", "Bandra", 19.0596, 72.8295),
+        ("Asha Mumbai", "A+", "Powai", 19.1176, 72.9060),
+    ],
+    "Pune": [
+        ("Nikhil Pune", "AB-", "Kothrud", 18.5074, 73.8077),
+        ("Pooja Pune", "O-", "Hinjewadi", 18.5913, 73.7389),
+        ("Vivek Pune", "B-", "Baner", 18.5590, 73.7898),
+    ],
+}
+
 
 def make_user(email, password, role):
     user = User(email=email, role=role)
@@ -54,8 +92,8 @@ def make_user(email, password, role):
 
 def seed():
     if User.query.filter_by(email=ADMIN_EMAIL).first():
-        print("Demo data already exists. Nothing was added.")
-        print("To start fresh: delete instance/lifelink.db, then run init_db.py and seed_demo.py again.")
+        ensure_india_demo_donors()
+        print("Existing demo accounts remain unchanged.")
         return
 
     # Admin
@@ -189,6 +227,7 @@ def seed():
     ])
 
     db.session.commit()
+    ensure_india_demo_donors()
 
     print("Demo data added.")
     print("Users:", User.query.count(), "| Donors:", DonorProfile.query.count(),
@@ -199,5 +238,36 @@ def seed():
     print("Stored password hash starts with:", admin.password_hash[:20], "...")
 
 
+def ensure_india_demo_donors():
+    """Create a missing Indian demo donor for every city, area and blood group."""
+    created = 0
+    for city, rows in INDIA_DEMO_DONORS.items():
+        for index, (name, blood_group, area, lat, lng) in enumerate(rows, start=1):
+            email = f"demo.{city.lower().replace(' ', '')}.{area.lower().replace(' ', '').replace('.', '')}@lifelink.test"
+            user = User.query.filter_by(email=email).first()
+            if user:
+                continue
+
+            user = make_user(email, DONOR_PASSWORD, "donor")
+            db.session.add(DonorProfile(
+                user_id=user.id,
+                full_name=name,
+                phone=f"+91 90000 {city.__len__():02d}{index:02d}",
+                blood_group=blood_group,
+                city=city,
+                area=area,
+                is_available=True,
+                location_consent=True,
+                latitude=lat,
+                longitude=lng,
+                location_updated_at=utcnow(),
+            ))
+            created += 1
+
+    db.session.commit()
+    print(f"India demo donors added: {created}")
+
+
 with app.app_context():
     seed()
+    ensure_india_demo_donors()

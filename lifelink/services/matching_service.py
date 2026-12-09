@@ -13,9 +13,10 @@ def available_donor_query(blood_group):
             DonorProfile.is_available.is_(True),
             User.is_blocked.is_(False),
             User.is_flagged.is_(False),
-            ##abcdgeverrg
+    
         )
     )
+
 
 
 def haversine_km(lat1, lon1, lat2, lon2):

@@ -10,7 +10,7 @@
       <p>Search available donors by blood group and location. Contact details are never shown in search results.</p>
     </div>
 
-    <form class="card find-page-form" method="get" action="{{ url_for('main.find_donors') }}">
+    <form class="card find-page-form" id="findPageForm" method="get" action="{{ url_for('main.find_donors') }}" data-location-map='{{ indian_locations|tojson }}'>
       {% if form.request_id %}
         <input type="hidden" name="request_id" value="{{ form.request_id }}">
       {% endif %}
@@ -29,11 +29,23 @@
         </div>
         <div class="field">
           <label for="city">City</label>
-          <input id="city" name="city" type="text" maxlength="60" value="{{ form.city }}" placeholder="e.g. Bengaluru">
+          <select id="city" name="city">
+            <option value="">Select city</option>
+            {% for city in indian_locations.keys() %}
+              <option value="{{ city }}" {% if form.city == city %}selected{% endif %}>{{ city }}</option>
+            {% endfor %}
+          </select>
         </div>
         <div class="field">
           <label for="area">Area</label>
-          <input id="area" name="area" type="text" maxlength="60" value="{{ form.area }}" placeholder="e.g. Indiranagar">
+          <select id="area" name="area">
+            <option value="">Select area</option>
+            {% if form.city in indian_locations %}
+              {% for area in indian_locations[form.city] %}
+                <option value="{{ area }}" {% if form.area == area %}selected{% endif %}>{{ area }}</option>
+              {% endfor %}
+            {% endif %}
+          </select>
         </div>
         <div class="field">
           <label for="distance">Distance</label>

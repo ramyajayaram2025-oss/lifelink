@@ -4,14 +4,26 @@ from flask_login import current_user, login_user
 from decorators import role_required
 from extensions import db
 from models import (
-    DONATION_STATUSES, HOSPITAL_STATUSES, REQUEST_STATUSES,
+    BLOOD_GROUPS, DONATION_STATUSES, HOSPITAL_STATUSES, REQUEST_STATUSES,
     BloodRequest, DonationRecord, DonorProfile, HospitalProfile, User, utcnow,
 )
+from services.matching_service import find_matching_donors
 from services.notification_service import create_notification
 from services.streak_service import CHAMPION_TARGET
 from validators import clean
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+main_bp = Blueprint("main", __name__)
+
+INDIAN_LOCATIONS = {
+    "Bengaluru": ["Indiranagar", "Koramangala", "Whitefield", "Jayanagar", "HSR Layout", "Malleshwaram"],
+    "Chennai": ["T. Nagar", "Anna Nagar", "Velachery", "Adyar", "Tambaram"],
+    "Delhi": ["Karol Bagh", "Dwarka", "Rohini", "Lajpat Nagar", "Saket"],
+    "Hyderabad": ["Banjara Hills", "Hitech City", "Secunderabad", "Gachibowli", "Madhapur"],
+    "Kolkata": ["Salt Lake", "Park Street", "Ballygunge", "New Town", "Alipore"],
+    "Mumbai": ["Andheri", "Bandra", "Dadar", "Powai", "Navi Mumbai"],
+    "Pune": ["Kothrud", "Hinjewadi", "Baner", "Viman Nagar", "Aundh"],
+}
 
 
 # ------------------------------------------------------------------- login
@@ -267,3 +279,88 @@ def set_donation_status(donation_id):
 
     flash(f"Donation marked as {new_status}.", "success")
     return redirect(url_for("admin.donations", status=clean(request.form.get("view"))))
+
+
+# --------------------------------------------------------------- homepage
+@main_bp.route("/")
+def index():
+    database_groups = [
+        row[0] for row in db.session.query(DonorProfile.blood_group)
+        .distinct().order_by(DonorProfile.blood_group).all()
+    ]
+    blood_groups = database_groups or BLOOD_GROUPS
+    return render_template(
+        "index.html",
+        blood_groups=blood_groups,
+        indian_locations=INDIAN_LOCATIONS,
+    )
+
+
+# --------------------------------------------------------------- find donors
+@main_bp.route("/find-donors")
+@role_required("hospital", "donor")
+def find_donors():
+    blood_group = clean(request.args.get("blood_group"))
+    city = clean(request.args.get("city"))
+    area = clean(request.args.get("area"))
+    request_id = clean(request.args.get("request_id"))
+
+    try:
+        distance = int(request.args.get("distance", 10))
+    except (TypeError, ValueError):
+        distance = 10
+    if distance not in (5, 10, 25, 50):
+        distance = 10
+
+    origin = None
+    try:
+        lat = float(request.args.get("lat")) if request.args.get("lat") else None
+        lng = float(request.args.get("lng")) if request.args.get("lng") else None
+        if lat is not None and lng is not None:
+            origin = (lat, lng)
+    except (TypeError, ValueError):
+        origin = None
+
+    if request_id:
+        blood_request = db.session.get(BloodRequest, int(request_id)) if request_id.isdigit() else None
+        if blood_request:
+            blood_group = blood_group or blood_request.blood_group
+            city = city or blood_request.city
+            area = area or blood_request.area
+            if blood_request.latitude is not None and blood_request.longitude is not None:
+                origin = origin or (blood_request.latitude, blood_request.longitude)
+
+    searched = bool(blood_group)
+    results = []
+    if searched:
+        results = find_matching_donors(
+            blood_group,
+            city=city,
+            area=area,
+            origin=origin,
+            max_km=distance,
+        )
+
+    form = {
+        "blood_group": blood_group,
+        "city": city,
+        "area": area,
+        "distance": distance,
+        "request_id": request_id,
+        "lat": request.args.get("lat", ""),
+        "lng": request.args.get("lng", ""),
+    }
+    database_groups = [
+        row[0] for row in db.session.query(DonorProfile.blood_group)
+        .distinct().order_by(DonorProfile.blood_group).all()
+    ]
+    return render_template(
+        "hospital/find_donors.html",
+        form=form,
+        blood_groups=database_groups or BLOOD_GROUPS,
+        indian_locations=INDIAN_LOCATIONS,
+        distance_options=(5, 10, 25, 50),
+        has_origin=origin is not None,
+        searched=searched,
+        results=results,
+    )
