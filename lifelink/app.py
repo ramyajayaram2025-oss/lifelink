@@ -23,11 +23,12 @@ def create_app():
     from models import Notification
     from services.streak_service import streak_summary
 
-    from routes.main import admin_bp, main_bp
+    from routes.main import main_bp
     from routes.auth import auth_bp
     from routes.donor import donor_bp
     from routes.hospital import hospital_bp
     from routes.notifications import notifications_bp
+    from routes.admin import admin_bp
     from routes.donations import donations_bp
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)

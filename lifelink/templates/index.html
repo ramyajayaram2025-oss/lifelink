@@ -37,30 +37,24 @@
       <h2>Find Blood Donors</h2>
       <p>Search by blood group and area. Only verified hospitals will be able to see matching donors.</p>
     </div>
-    <form class="card find-form" id="findForm" action="{{ url_for('main.find_donors') }}" method="get" data-location-map='{{ indian_locations|tojson }}'>
+    <form class="card find-form" id="findForm" action="{{ url_for('main.find_donors') }}" method="get">
       <div class="field">
         <label for="bg">Blood Group</label>
         <select id="bg" name="blood_group" required>
           <option value="">Select blood group</option>
-          {% for group in blood_groups %}
-            <option value="{{ group }}">{{ group }}</option>
-          {% endfor %}
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
         </select>
       </div>
       <div class="field">
         <label for="city">City</label>
-        <select id="city" name="city">
-          <option value="">Select city</option>
-          {% for city in indian_locations.keys() %}
-            <option value="{{ city }}">{{ city }}</option>
-          {% endfor %}
-        </select>
+        <input id="city" name="city" type="text" placeholder="e.g. Bengaluru" maxlength="60">
       </div>
       <div class="field">
         <label for="area">Area</label>
-        <select id="area" name="area">
-          <option value="">Select area</option>
-        </select>
+        <input id="area" name="area" type="text" placeholder="e.g. Indiranagar" maxlength="60">
       </div>
       <div class="field">
         <label for="dist">Distance</label>
