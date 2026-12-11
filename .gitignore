@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+*.db
+.vscode/
+.pytest_cache/
+reset_password.py

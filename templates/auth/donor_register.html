@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Donor Registration – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <div class="card auth-card">
+      <h1>Register as a Donor</h1>
+      <p class="muted">Create your voluntary donor account. Your phone number and exact location are never shown publicly.</p>
+
+      <form method="post" action="{{ url_for('auth.donor_register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" type="text" maxlength="100" required
+                 value="{{ form.full_name or '' }}" placeholder="e.g. Ananya Rao">
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" maxlength="120" required
+                 value="{{ form.email or '' }}" placeholder="you@example.com">
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" maxlength="20" required
+                 value="{{ form.phone or '' }}" placeholder="+91 00000 00000">
+        </div>
+
+        <div class="field">
+          <label for="blood_group">Blood Group</label>
+          <select id="blood_group" name="blood_group" required>
+            <option value="">Select blood group</option>
+            {% for g in blood_groups %}
+              <option value="{{ g }}" {% if form.blood_group == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" maxlength="60" required
+                   value="{{ form.city or '' }}" placeholder="e.g. Bengaluru">
+          </div>
+          <div class="field">
+            <label for="area">Area</label>
+            <input id="area" name="area" type="text" maxlength="60" required
+                   value="{{ form.area or '' }}" placeholder="e.g. Indiranagar">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" minlength="8" maxlength="128" required
+                   autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="password">Show</button>
+          </div>
+          <small class="muted">At least 8 characters, with a letter and a number.</small>
+        </div>
+
+        <div class="field">
+          <label for="confirm_password">Confirm Password</label>
+          <div class="pw-wrap">
+            <input id="confirm_password" name="confirm_password" type="password" minlength="8" maxlength="128" required
+                   autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="confirm_password">Show</button>
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="is_available" {% if form.is_available %}checked{% endif %}>
+          I am currently available to donate
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="confirm_adult" required>
+          I confirm that I am 18 or older and I am registering voluntarily.
+        </label>
+
+        <div class="note warning">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>Registering does not mean you are medically eligible to donate. Eligibility is always confirmed by qualified healthcare professionals.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          <i class="fa-solid fa-user-plus"></i> Create Donor Account
+        </button>
+      </form>
+
+      <p class="auth-alt">Already registered? <a href="{{ url_for('auth.donor_login') }}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Hospital Registration – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <div class="card auth-card">
+      <h1>Register Your Hospital</h1>
+      <p class="muted">After registering, an administrator must verify your hospital before you can post emergency blood requests.</p>
+
+      <form method="post" action="{{ url_for('hospital.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="hospital_name">Hospital Name</label>
+          <input id="hospital_name" name="hospital_name" type="text" maxlength="150" required
+                 value="{{ form.hospital_name or '' }}" placeholder="e.g. Demo City General Hospital">
+        </div>
+
+        <div class="field">
+          <label for="registration_number">Registration / Licence Number</label>
+          <input id="registration_number" name="registration_number" type="text" maxlength="60" required
+                 value="{{ form.registration_number or '' }}" placeholder="e.g. DEMO-REG-9001">
+        </div>
+
+        <div class="field">
+          <label for="email">Official Email</label>
+          <input id="email" name="email" type="email" maxlength="120" required
+                 value="{{ form.email or '' }}" placeholder="blood.bank@hospital.example">
+        </div>
+
+        <div class="field">
+          <label for="contact_phone">Contact Phone</label>
+          <input id="contact_phone" name="contact_phone" type="tel" maxlength="20" required
+                 value="{{ form.contact_phone or '' }}" placeholder="+91 00000 00000">
+        </div>
+
+        <div class="field">
+          <label for="address">Address</label>
+          <input id="address" name="address" type="text" maxlength="255" required
+                 value="{{ form.address or '' }}" placeholder="e.g. 9 Demo Road">
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" maxlength="60" required
+                   value="{{ form.city or '' }}" placeholder="e.g. Bengaluru">
+          </div>
+          <div class="field">
+            <label for="area">Area</label>
+            <input id="area" name="area" type="text" maxlength="60" required
+                   value="{{ form.area or '' }}" placeholder="e.g. Indiranagar">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" minlength="8" maxlength="128" required
+                   autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="password">Show</button>
+          </div>
+          <small class="muted">At least 8 characters, with a letter and a number.</small>
+        </div>
+
+        <div class="field">
+          <label for="confirm_password">Confirm Password</label>
+          <div class="pw-wrap">
+            <input id="confirm_password" name="confirm_password" type="password" minlength="8" maxlength="128" required
+                   autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="confirm_password">Show</button>
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="confirm_authorised" required>
+          I confirm that I am an authorised representative of this hospital.
+        </label>
+
+        <div class="note">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div>Never enter real patient information on LifeLink. Requests describe the blood need only.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          <i class="fa-solid fa-hospital"></i> Register Hospital
+        </button>
+      </form>
+
+      <p class="auth-alt">Already registered? <a href="{{ url_for('hospital.login') }}">Hospital login</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

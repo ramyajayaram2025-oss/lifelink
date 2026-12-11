@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} – LifeLink{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <div class="card center-card">
+      <i class="fa-solid fa-person-digging big-icon"></i>
+      <h1>{{ title }}</h1>
+      <p>This page is not built yet. We will create it in <strong>{{ phase }}</strong> of the project.</p>
+      <a href="{{ url_for('main.index') }}" class="btn btn-primary">Back to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
